@@ -1,25 +1,34 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import type { Difficulty } from "../src/constants";
 
-export default function WinProgressModal({ nextDifficulty, onContinue }) {
+interface WinProgressModalProps {
+  nextDifficulty: Difficulty;
+  onContinue: () => void;
+}
+
+function isFocusRestorable(el: Element | null): el is HTMLElement {
+  return el instanceof HTMLElement && el.isConnected && !(el instanceof HTMLButtonElement && el.disabled)
+}
+
+export default function WinProgressModal({ nextDifficulty, onContinue }: WinProgressModalProps) {
   const { t } = useTranslation()
-  const continueRef = useRef(null)
+  const continueRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const previouslyFocused = document.activeElement
     continueRef.current?.focus()
     return () => {
-      if (previouslyFocused instanceof HTMLElement &&
-          previouslyFocused.isConnected && !previouslyFocused.disabled) {
+      if (isFocusRestorable(previouslyFocused)) {
         previouslyFocused.focus()
       } else {
-        document.querySelector("button.new-game")?.focus()
+        document.querySelector<HTMLElement>("button.new-game")?.focus()
       }
     }
   }, []);
 
   useEffect(() => {
-    function handleKeyDown(e) {
+    function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         onContinue();

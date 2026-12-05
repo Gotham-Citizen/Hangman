@@ -3,7 +3,14 @@ import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { ALPHABET } from "../src/constants";
 
-export default function Keyboard({ guessedLetters, currentWord, isGameOver, onGuess }) {
+interface KeyboardProps {
+  guessedLetters: string[];
+  currentWord: string;
+  isGameOver: boolean;
+  onGuess: (letter: string) => void;
+}
+
+export default function Keyboard({ guessedLetters, currentWord, isGameOver, onGuess }: KeyboardProps) {
   const { t } = useTranslation()
 
   const keyboardButtons = useMemo(() =>
