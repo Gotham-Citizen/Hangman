@@ -32,6 +32,7 @@
 ## 技术栈
 
 - [React 19](https://react.dev)
+- [TypeScript](https://www.typescriptlang.org) — 为游戏状态、组件属性与本地存储提供严格类型
 - [Vite](https://vite.dev)
 - [react-i18next](https://react.i18next.com) — 国际化
 - [clsx](https://github.com/lukeed/clsx) — 条件类名拼接
@@ -49,6 +50,9 @@ npm run dev
 # 构建生产版本
 npm run build
 
+# 类型检查
+npm run typecheck
+
 # 运行 ESLint 检查
 npm run lint
 ```
@@ -57,33 +61,33 @@ npm run lint
 
 ```
 components/
-├── Chip.jsx                 # 编程语言芯片组件
-├── DifficultySelector.jsx   # 难度等级按钮
-├── GameStatus.jsx           # 胜利/失败/告别状态提示
-├── Keyboard.jsx             # 屏幕键盘
-├── LevelUpModal.jsx         # 升级确认弹窗
-├── WinProgressModal.jsx     # 连胜进度提示弹窗
-└── WordDisplay.jsx          # 隐藏单词的字母格子
+├── Chip.tsx                 # 编程语言芯片组件
+├── DifficultySelector.tsx   # 难度等级按钮
+├── GameStatus.tsx           # 胜利/失败/告别状态提示
+├── Keyboard.tsx             # 屏幕键盘
+├── LevelUpModal.tsx         # 升级确认弹窗
+├── WinProgressModal.tsx     # 连胜进度提示弹窗
+└── WordDisplay.tsx          # 隐藏单词的字母格子
 src/
-├── App.jsx                  # 主游戏组件（状态 + 逻辑）
-├── constants.js             # 共享常量（难度顺序、字母表、连胜阈值）
-├── languages.js             # 语言芯片数据
-├── words.js                 # 带类别的单词库
-├── utils.js                 # 难度 → 单词长度映射与随机选词
-├── storage.js               # localStorage 读写辅助
-├── index.jsx                # 应用入口
+├── App.tsx                  # 主游戏组件（状态 + 逻辑）
+├── constants.ts             # 共享常量（难度顺序、字母表、连胜阈值）
+├── languages.ts             # 语言芯片数据
+├── words.ts                 # 带类别的单词库
+├── utils.ts                 # 难度 → 单词长度映射与随机选词
+├── storage.ts               # localStorage 读写辅助
+├── index.tsx                # 应用入口
 ├── index.css                # 全局样式 + 设计令牌
 └── utils/
-    ├── i18n.js              # i18next 配置
+    ├── i18n.ts              # i18next 配置
     └── locales/
-        ├── en/translation.js  # 英语翻译
-        ├── es/translation.js  # 西班牙语翻译
-        └── zh/translation.js  # 中文翻译
+        ├── en/translation.ts  # 英语翻译
+        ├── es/translation.ts  # 西班牙语翻译
+        └── zh/translation.ts  # 中文翻译
 ```
 
 ## 游戏玩法
 
-1. 每轮游戏根据当前难度从 `src/words.js` 中随机抽取单词（容易：5 个字母；中等：6 个；困难：7 个；专家：8-9 个）。
+1. 每轮游戏根据当前难度从 `src/words.ts` 中随机抽取单词（容易：5 个字母；中等：6 个；困难：7 个；专家：8-9 个）。
 2. 玩家通过屏幕键盘或实体键盘（A–Z）猜测字母。
 3. 猜对的字母会在单词中显示；猜错则会有一种编程语言芯片带着告别语被“淘汰”。
 4. 当 8 个芯片全部淘汰时游戏失败（Assembly 作为 Boss 留到最后）；当单词中的所有字母都被猜出时游戏获胜。
