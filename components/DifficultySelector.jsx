@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { difficultyOrder } from "../src/constants.js";
+import { difficultyOrder } from "../src/constants";
 
 export default function DifficultySelector({ difficulty, unlockedDifficulties, onChange }) {
   const { t } = useTranslation()

@@ -1,4 +1,9 @@
-export const words = [
+export interface WordEntry {
+  word: string;
+  category: string;
+}
+
+export const words: WordEntry[] = [
   { word: "burst", category: "category_action" },
   { word: "clean", category: "category_action" },
   { word: "cough", category: "category_action" },

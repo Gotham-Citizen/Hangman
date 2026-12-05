@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import clsx from "clsx";
-import { getRandomWord } from "./utils.js";
+import { getRandomWord } from "./utils";
 import Confetti from "react-confetti"
 import { useTranslation } from "react-i18next";
 import Chip from "../components/Chip.jsx";
@@ -10,9 +10,9 @@ import DifficultySelector from "../components/DifficultySelector.jsx";
 import LevelUpModal from "../components/LevelUpModal.jsx";
 import WinProgressModal from "../components/WinProgressModal.jsx";
 import GameStatus from "../components/GameStatus.jsx";
-import { languages } from "./languages.js";
-import { difficultyOrder, WINS_NEEDED, ALPHABET } from "./constants.js";
-import { loadGameState, saveGameState } from "./storage.js";
+import { languages } from "./languages";
+import { difficultyOrder, WINS_NEEDED, ALPHABET } from "./constants";
+import { loadGameState, saveGameState } from "./storage";
 
 export default function App() {
   const { t } = useTranslation()

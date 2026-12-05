@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { languages } from "../src/languages.js";
+import { languages } from "../src/languages";
 
 export default function GameStatus({ isGameOver, isGameWon, wrongGuessedCount }) {
   const { t } = useTranslation()

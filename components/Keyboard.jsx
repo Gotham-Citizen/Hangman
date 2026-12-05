@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { ALPHABET } from "../src/constants.js";
+import { ALPHABET } from "../src/constants";
 
 export default function Keyboard({ guessedLetters, currentWord, isGameOver, onGuess }) {
   const { t } = useTranslation()
