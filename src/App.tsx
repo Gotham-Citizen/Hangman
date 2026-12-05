@@ -1,34 +1,35 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import clsx from "clsx";
-import { getRandomWord } from "./utils.js";
+import { getRandomWord } from "./utils";
 import Confetti from "react-confetti"
 import { useTranslation } from "react-i18next";
-import Chip from "../components/Chip.jsx";
-import Keyboard from "../components/Keyboard.jsx";
-import WordDisplay from "../components/WordDisplay.jsx";
-import DifficultySelector from "../components/DifficultySelector.jsx";
-import LevelUpModal from "../components/LevelUpModal.jsx";
-import WinProgressModal from "../components/WinProgressModal.jsx";
-import GameStatus from "../components/GameStatus.jsx";
-import { languages } from "./languages.js";
-import { difficultyOrder, WINS_NEEDED, ALPHABET } from "./constants.js";
-import { loadGameState, saveGameState } from "./storage.js";
+import Chip from "../components/Chip";
+import Keyboard from "../components/Keyboard";
+import WordDisplay from "../components/WordDisplay";
+import DifficultySelector from "../components/DifficultySelector";
+import LevelUpModal from "../components/LevelUpModal";
+import WinProgressModal from "../components/WinProgressModal";
+import GameStatus from "../components/GameStatus";
+import { languages } from "./languages";
+import { difficultyOrder, WINS_NEEDED, ALPHABET, type Difficulty } from "./constants";
+import { loadGameState, saveGameState, type GameState } from "./storage";
+import type { WordEntry } from "./words";
 
 export default function App() {
   const { t } = useTranslation()
   const [savedState] = useState(loadGameState)
 
-  const [difficulty, setDifficulty] = useState(savedState?.difficulty || "easy")
-  const [currentWordData, setCurrentWordData] = useState(
+  const [difficulty, setDifficulty] = useState<Difficulty>(savedState?.difficulty || "easy")
+  const [currentWordData, setCurrentWordData] = useState<WordEntry>(
     () => savedState?.currentWordData || getRandomWord(savedState?.difficulty || "easy")
   )
   const currentWord = currentWordData.word
   const currentCategory = currentWordData.category
-  const [guessedLetters, setGuessedLetters] = useState(savedState?.guessedLetters || [])
+  const [guessedLetters, setGuessedLetters] = useState<string[]>(savedState?.guessedLetters || [])
   const [hintUsed, setHintUsed] = useState(savedState?.hintUsed || false)
   const [winStreak, setWinStreak] = useState(savedState?.winStreak || 0)
   const [bestStreak, setBestStreak] = useState(savedState?.bestStreak || 0)
-  const [unlockedDifficulties, setUnlockedDifficulties] = useState(
+  const [unlockedDifficulties, setUnlockedDifficulties] = useState<Difficulty[]>(
     savedState?.unlockedDifficulties || ["easy"]
   )
   const [showLevelUp, setShowLevelUp] = useState(false)
@@ -36,7 +37,7 @@ export default function App() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
   )
-  const hintMessageRef = useRef(null)
+  const hintMessageRef = useRef<HTMLParagraphElement>(null)
 
   const wrongGuessedCount = useMemo(
     () => guessedLetters.filter(letter => !currentWord.includes(letter)).length,
@@ -54,7 +55,7 @@ export default function App() {
   // Screen-reader status line: initialized with the current attempt count so
   // it is read during initial page traversal, then updated on game/difficulty
   // resets and cleared once per-guess feedback takes over
-  const [announcement, setAnnouncement] = useState(
+  const [announcement, setAnnouncement] = useState<string>(
     () => t("attemptsLeft", { count: numGuessesLeft })
   )
 
@@ -70,7 +71,7 @@ export default function App() {
       />
     ), [wrongGuessedCount])
 
-  const addLetter = useCallback((letter) => {
+  const addLetter = useCallback((letter: string) => {
     if (guessedLetters.includes(letter)) return
 
     const newGuessed = [...guessedLetters, letter]
@@ -109,7 +110,7 @@ export default function App() {
   }, [guessedLetters, difficulty, currentWord, winStreak, unlockedDifficulties])
 
   useEffect(() => {
-    function handleKeyDown(e) {
+    function handleKeyDown(e: KeyboardEvent) {
       if (isGameOver || showLevelUp || showWinProgress) return
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.isComposing) return
@@ -124,8 +125,8 @@ export default function App() {
 
   const nextDifficulty = difficultyOrder[difficultyOrder.indexOf(difficulty) + 1]
 
-  const persistState = useCallback((overrides = {}) => {
-    const stateToSave = {
+  const persistState = useCallback((overrides: Partial<GameState> = {}) => {
+    const stateToSave: GameState = {
       difficulty,
       currentWordData,
       guessedLetters,
@@ -164,7 +165,7 @@ export default function App() {
     setAnnouncement(t("newGameStarted", { count: languages.length - 1 }))
   }
 
-  const handleDifficultyChange = useCallback((level) => {
+  const handleDifficultyChange = useCallback((level: Difficulty) => {
     const newWordData = getRandomWord(level)
     setDifficulty(level)
     setCurrentWordData(newWordData)
@@ -176,11 +177,11 @@ export default function App() {
     setAnnouncement(t("difficultyChanged", { level: t(level), count: languages.length - 1 }))
   }, [difficulty, t])
 
-  const handleLevelUpChoice = useCallback((accept) => {
+  const handleLevelUpChoice = useCallback((accept: boolean) => {
     if (accept) {
       const currentIdx = difficultyOrder.indexOf(difficulty)
       const nextLevel = difficultyOrder[currentIdx + 1]
-      handleDifficultyChange(nextLevel)
+      if (nextLevel) handleDifficultyChange(nextLevel)
     } else {
       setShowLevelUp(false)
     }
@@ -192,10 +193,10 @@ export default function App() {
 
   return (
     <>
-      {showLevelUp && (
+      {showLevelUp && nextDifficulty && (
         <LevelUpModal nextDifficulty={nextDifficulty} onChoice={handleLevelUpChoice} />
       )}
-      {showWinProgress && (
+      {showWinProgress && nextDifficulty && (
         <WinProgressModal nextDifficulty={nextDifficulty} onContinue={handleWinProgressContinue} />
       )}
       <main inert={showLevelUp || showWinProgress}>
@@ -214,7 +215,7 @@ export default function App() {
               recycle={false}
               numberOfPieces={100}
               gravity={0.1}
-              drawShape={(ctx) => {
+              drawShape={(ctx: CanvasRenderingContext2D) => {
                 ctx.font = '20px serif';
                 ctx.fillText('😢', 0, 0);
               }}

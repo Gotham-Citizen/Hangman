@@ -1,4 +1,10 @@
-export const languages = [
+export interface Language {
+  name: string;
+  backgroundColor: string;
+  color: string;
+}
+
+export const languages: Language[] = [
     {
         name: "HTML",
         backgroundColor: "#E2680F",

@@ -1,7 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { languages } from "../src/languages.js";
+import { languages } from "../src/languages";
 
-export default function GameStatus({ isGameOver, isGameWon, wrongGuessedCount }) {
+interface GameStatusProps {
+  isGameOver: boolean;
+  isGameWon: boolean;
+  wrongGuessedCount: number;
+}
+
+export default function GameStatus({ isGameOver, isGameWon, wrongGuessedCount }: GameStatusProps) {
   const { t } = useTranslation()
 
   if (isGameOver) {

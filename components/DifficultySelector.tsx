@@ -1,9 +1,15 @@
 import { useMemo } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { difficultyOrder } from "../src/constants.js";
+import { difficultyOrder, type Difficulty } from "../src/constants";
 
-export default function DifficultySelector({ difficulty, unlockedDifficulties, onChange }) {
+interface DifficultySelectorProps {
+  difficulty: Difficulty;
+  unlockedDifficulties: Difficulty[];
+  onChange: (level: Difficulty) => void;
+}
+
+export default function DifficultySelector({ difficulty, unlockedDifficulties, onChange }: DifficultySelectorProps) {
   const { t } = useTranslation()
 
   const difficultyButtons = useMemo(() =>

@@ -2,7 +2,13 @@ import { useMemo } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 
-export default function WordDisplay({ currentWord, guessedLetters, isGameOver }) {
+interface WordDisplayProps {
+  currentWord: string;
+  guessedLetters: string[];
+  isGameOver: boolean;
+}
+
+export default function WordDisplay({ currentWord, guessedLetters, isGameOver }: WordDisplayProps) {
   const { t, i18n } = useTranslation()
 
   const letterElements = useMemo(() =>

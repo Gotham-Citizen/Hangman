@@ -1,8 +1,8 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import enTranslation from "./locales/en/translation.js";
-import zhTranslation from "./locales/zh/translation.js";
-import esTranslation from "./locales/es/translation.js";
+import enTranslation from "./locales/en/translation";
+import zhTranslation from "./locales/zh/translation";
+import esTranslation from "./locales/es/translation";
 
 const browserLng = (() => {
   const lang = navigator.language.toLowerCase();

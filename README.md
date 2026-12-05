@@ -32,6 +32,7 @@ Click the image above or [here](https://gotham-citizen.github.io/Hangman/) to tr
 ## Tech Stack
 
 - [React 19](https://react.dev)
+- [TypeScript](https://www.typescriptlang.org) — strict typing for game state, props and storage
 - [Vite](https://vite.dev)
 - [react-i18next](https://react.i18next.com) — internationalization
 - [clsx](https://github.com/lukeed/clsx) — conditional class names
@@ -49,6 +50,9 @@ npm run dev
 # Build for production
 npm run build
 
+# Type-check the codebase
+npm run typecheck
+
 # Run ESLint
 npm run lint
 ```
@@ -57,33 +61,33 @@ npm run lint
 
 ```
 components/
-├── Chip.jsx                 # Programming language chip component
-├── DifficultySelector.jsx   # Difficulty level buttons
-├── GameStatus.jsx           # Win/lose/farewell status messages
-├── Keyboard.jsx             # On-screen keyboard
-├── LevelUpModal.jsx         # Level-up confirmation dialog
-├── WinProgressModal.jsx     # Win-progress hint dialog
-└── WordDisplay.jsx          # Hidden-word letter boxes
+├── Chip.tsx                 # Programming language chip component
+├── DifficultySelector.tsx   # Difficulty level buttons
+├── GameStatus.tsx           # Win/lose/farewell status messages
+├── Keyboard.tsx             # On-screen keyboard
+├── LevelUpModal.tsx         # Level-up confirmation dialog
+├── WinProgressModal.tsx     # Win-progress hint dialog
+└── WordDisplay.tsx          # Hidden-word letter boxes
 src/
-├── App.jsx                  # Main game component (state + logic)
-├── constants.js             # Shared constants (difficulty order, alphabet, win threshold)
-├── languages.js             # Language chip data
-├── words.js                 # Word list with categories
-├── utils.js                 # Difficulty → word-length map & random word picker
-├── storage.js               # localStorage load/save helpers
-├── index.jsx                # App entry point
+├── App.tsx                  # Main game component (state + logic)
+├── constants.ts             # Shared constants (difficulty order, alphabet, win threshold)
+├── languages.ts             # Language chip data
+├── words.ts                 # Word list with categories
+├── utils.ts                 # Difficulty → word-length map & random word picker
+├── storage.ts               # localStorage load/save helpers
+├── index.tsx                # App entry point
 ├── index.css                # Global styles + design tokens
 └── utils/
-    ├── i18n.js              # i18next configuration
+    ├── i18n.ts              # i18next configuration
     └── locales/
-        ├── en/translation.js  # English translations
-        ├── es/translation.js  # Spanish translations
-        └── zh/translation.js  # Chinese translations
+        ├── en/translation.ts  # English translations
+        ├── es/translation.ts  # Spanish translations
+        └── zh/translation.ts  # Chinese translations
 ```
 
 ## Gameplay
 
-1. A random word is picked from `src/words.js` based on the current difficulty (Easy: 5 letters, Medium: 6, Hard: 7, Expert: 8-9).
+1. A random word is picked from `src/words.ts` based on the current difficulty (Easy: 5 letters, Medium: 6, Hard: 7, Expert: 8-9).
 2. The player guesses letters using the on-screen keyboard or their physical keyboard (A–Z).
 3. Each correct guess reveals the letter in the word; each wrong guess "eliminates" a programming language chip with a farewell message.
 4. The game is lost when 8 chips are gone (Assembly remains as the boss), and won once every letter in the word has been guessed.

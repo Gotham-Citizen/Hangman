@@ -1,26 +1,35 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import type { Difficulty } from "../src/constants";
 
-export default function LevelUpModal({ nextDifficulty, onChoice }) {
+interface LevelUpModalProps {
+  nextDifficulty: Difficulty;
+  onChoice: (accept: boolean) => void;
+}
+
+function isFocusRestorable(el: Element | null): el is HTMLElement {
+  return el instanceof HTMLElement && el.isConnected && !(el instanceof HTMLButtonElement && el.disabled)
+}
+
+export default function LevelUpModal({ nextDifficulty, onChoice }: LevelUpModalProps) {
   const { t } = useTranslation()
-  const acceptRef = useRef(null)
-  const dismissRef = useRef(null)
+  const acceptRef = useRef<HTMLButtonElement>(null)
+  const dismissRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const previouslyFocused = document.activeElement
     acceptRef.current?.focus()
     return () => {
-      if (previouslyFocused instanceof HTMLElement &&
-          previouslyFocused.isConnected && !previouslyFocused.disabled) {
+      if (isFocusRestorable(previouslyFocused)) {
         previouslyFocused.focus()
       } else {
-        document.querySelector("button.new-game")?.focus()
+        document.querySelector<HTMLElement>("button.new-game")?.focus()
       }
     }
   }, []);
 
   useEffect(() => {
-    function handleKeyDown(e) {
+    function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         onChoice(false);
       } else if (e.key === "Tab") {
