@@ -48,6 +48,11 @@ const enTranslation = {
   winProgress: "You're 1 game away from unlocking {{level}}",
   keyboard: "Keyboard",
   difficultySelector: "Difficulty",
+  locked: "locked",
+  eliminated: "eliminated",
+  unlockRule: "Win 3 games in a row to unlock the next difficulty.",
+  keyCorrect: "{{letter}} — correct",
+  keyWrong: "{{letter}} — wrong",
 };
 
 export default enTranslation;

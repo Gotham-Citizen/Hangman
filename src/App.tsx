@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import clsx from "clsx";
 import { getRandomWord } from "./utils";
 import Confetti from "react-confetti"
@@ -11,26 +11,26 @@ import LevelUpModal from "../components/LevelUpModal";
 import WinProgressModal from "../components/WinProgressModal";
 import GameStatus from "../components/GameStatus";
 import { languages } from "./languages";
-import { difficultyOrder, WINS_NEEDED, ALPHABET, type Difficulty } from "./constants";
-import { loadGameState, saveGameState, type GameState } from "./storage";
+import { getNextDifficulty, WINS_NEEDED, ALPHABET, type Difficulty } from "./constants";
+import { loadGameState, saveGameState } from "./storage";
 import type { WordEntry } from "./words";
 
 export default function App() {
   const { t } = useTranslation()
   const [savedState] = useState(loadGameState)
 
-  const [difficulty, setDifficulty] = useState<Difficulty>(savedState?.difficulty || "easy")
+  const [difficulty, setDifficulty] = useState<Difficulty>(savedState?.difficulty ?? "easy")
   const [currentWordData, setCurrentWordData] = useState<WordEntry>(
-    () => savedState?.currentWordData || getRandomWord(savedState?.difficulty || "easy")
+    () => savedState?.currentWordData ?? getRandomWord(savedState?.difficulty ?? "easy")
   )
   const currentWord = currentWordData.word
   const currentCategory = currentWordData.category
-  const [guessedLetters, setGuessedLetters] = useState<string[]>(savedState?.guessedLetters || [])
-  const [hintUsed, setHintUsed] = useState(savedState?.hintUsed || false)
-  const [winStreak, setWinStreak] = useState(savedState?.winStreak || 0)
-  const [bestStreak, setBestStreak] = useState(savedState?.bestStreak || 0)
+  const [guessedLetters, setGuessedLetters] = useState<string[]>(savedState?.guessedLetters ?? [])
+  const [hintUsed, setHintUsed] = useState(savedState?.hintUsed ?? false)
+  const [winStreak, setWinStreak] = useState(savedState?.winStreak ?? 0)
+  const [bestStreak, setBestStreak] = useState(savedState?.bestStreak ?? 0)
   const [unlockedDifficulties, setUnlockedDifficulties] = useState<Difficulty[]>(
-    savedState?.unlockedDifficulties || ["easy"]
+    savedState?.unlockedDifficulties ?? ["easy"]
   )
   const [showLevelUp, setShowLevelUp] = useState(false)
   const [showWinProgress, setShowWinProgress] = useState(false)
@@ -38,38 +38,34 @@ export default function App() {
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
   )
   const hintMessageRef = useRef<HTMLParagraphElement>(null)
+  const wordDisplayRef = useRef<HTMLElement>(null)
+  const newGameButtonRef = useRef<HTMLButtonElement>(null)
 
-  const wrongGuessedCount = useMemo(
-    () => guessedLetters.filter(letter => !currentWord.includes(letter)).length,
-    [guessedLetters, currentWord]
-  )
-  const isGameWon = useMemo(
-    () => currentWord.split('').every(letter => guessedLetters.includes(letter)),
-    [currentWord, guessedLetters]
-  )
+  const wrongGuessedCount = guessedLetters.filter(letter => !currentWord.includes(letter)).length
+  const isGameWon = currentWord.split('').every(letter => guessedLetters.includes(letter))
   const isGameLost = wrongGuessedCount >= languages.length - 1
   const isGameOver = isGameWon || isGameLost
   const lastGuessedLetter = guessedLetters.at(-1)
   const numGuessesLeft = languages.length - 1 - wrongGuessedCount
+  const wasGameOverRef = useRef(isGameOver)
 
   // Screen-reader status line: initialized with the current attempt count so
   // it is read during initial page traversal, then updated on game/difficulty
   // resets and cleared once per-guess feedback takes over
-  const [announcement, setAnnouncement] = useState<string>(
+  const [announcement, setAnnouncement] = useState(
     () => t("attemptsLeft", { count: numGuessesLeft })
   )
 
-  const chipElements = useMemo(() =>
-    languages.map((language, index) =>
-      <Chip
-        key={language.name}
-        index={index}
-        name={language.name}
-        backgroundColor={language.backgroundColor}
-        color={language.color}
-        wrongGuessedCount={wrongGuessedCount}
-      />
-    ), [wrongGuessedCount])
+  const chipElements = languages.map((language, index) =>
+    <Chip
+      key={language.name}
+      index={index}
+      name={language.name}
+      backgroundColor={language.backgroundColor}
+      color={language.color}
+      wrongGuessedCount={wrongGuessedCount}
+    />
+  )
 
   const addLetter = useCallback((letter: string) => {
     if (guessedLetters.includes(letter)) return
@@ -78,8 +74,7 @@ export default function App() {
     setGuessedLetters(newGuessed)
     setAnnouncement("")
 
-    const currentIdx = difficultyOrder.indexOf(difficulty)
-    const hasNextDifficulty = currentIdx < difficultyOrder.length - 1
+    const nextLevel = getNextDifficulty(difficulty)
 
     const newWrongCount = newGuessed.filter(l => !currentWord.includes(l)).length
     const newWon = currentWord.split('').every(l => newGuessed.includes(l))
@@ -91,18 +86,12 @@ export default function App() {
       setBestStreak(prev => Math.max(prev, newStreak))
 
       if (newStreak >= WINS_NEEDED) {
-        if (hasNextDifficulty) {
-          const nextLevel = difficultyOrder[currentIdx + 1]
-          if (!unlockedDifficulties.includes(nextLevel)) {
-            const updatedUnlocked = [...unlockedDifficulties, nextLevel]
-            setUnlockedDifficulties(updatedUnlocked)
-            setShowLevelUp(true)
-          }
+        if (nextLevel && !unlockedDifficulties.includes(nextLevel)) {
+          setUnlockedDifficulties([...unlockedDifficulties, nextLevel])
+          setShowLevelUp(true)
         }
-      } else {
-        if (hasNextDifficulty && newStreak === WINS_NEEDED - 1) {
-          setShowWinProgress(true)
-        }
+      } else if (nextLevel && newStreak === WINS_NEEDED - 1) {
+        setShowWinProgress(true)
       }
     } else if (newLost) {
       setWinStreak(0)
@@ -123,10 +112,10 @@ export default function App() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [addLetter, isGameOver, showLevelUp, showWinProgress])
 
-  const nextDifficulty = difficultyOrder[difficultyOrder.indexOf(difficulty) + 1]
+  const nextDifficulty = getNextDifficulty(difficulty)
 
-  const persistState = useCallback((overrides: Partial<GameState> = {}) => {
-    const stateToSave: GameState = {
+  useEffect(() => {
+    saveGameState({
       difficulty,
       currentWordData,
       guessedLetters,
@@ -134,14 +123,8 @@ export default function App() {
       winStreak,
       bestStreak,
       unlockedDifficulties,
-      ...overrides,
-    }
-    saveGameState(stateToSave)
-  }, [difficulty, currentWordData, guessedLetters, hintUsed, winStreak, bestStreak, unlockedDifficulties])
-
-  useEffect(() => {
-    persistState()
-  }, [guessedLetters, difficulty, hintUsed, winStreak, bestStreak, unlockedDifficulties, currentWordData, persistState])
+    })
+  }, [guessedLetters, difficulty, hintUsed, winStreak, bestStreak, unlockedDifficulties, currentWordData])
 
   // External system: keep the OS reduced-motion preference in sync
   useEffect(() => {
@@ -158,11 +141,22 @@ export default function App() {
     if (hintUsed) hintMessageRef.current?.focus()
   }, [hintUsed])
 
+  // When the game ends, move focus to New Game so keyboard users do not lose it.
+  // Skip when a modal opens on the same guess; the modal takes focus instead.
+  useEffect(() => {
+    const justEnded = isGameOver && !wasGameOverRef.current
+    wasGameOverRef.current = isGameOver
+    if (justEnded && !showLevelUp && !showWinProgress) {
+      newGameButtonRef.current?.focus()
+    }
+  }, [isGameOver, showLevelUp, showWinProgress])
+
   function startNewGame() {
     setCurrentWordData(getRandomWord(difficulty, currentWord))
     setGuessedLetters([])
     setHintUsed(false)
     setAnnouncement(t("newGameStarted", { count: languages.length - 1 }))
+    wordDisplayRef.current?.focus()
   }
 
   const handleDifficultyChange = useCallback((level: Difficulty) => {
@@ -179,8 +173,7 @@ export default function App() {
 
   const handleLevelUpChoice = useCallback((accept: boolean) => {
     if (accept) {
-      const currentIdx = difficultyOrder.indexOf(difficulty)
-      const nextLevel = difficultyOrder[currentIdx + 1]
+      const nextLevel = getNextDifficulty(difficulty)
       if (nextLevel) handleDifficultyChange(nextLevel)
     } else {
       setShowLevelUp(false)
@@ -237,8 +230,6 @@ export default function App() {
           onChange={handleDifficultyChange}
         />
         <section
-          aria-live="polite"
-          role="status"
           className={clsx("game-status", {
             won: isGameWon,
             lost: isGameLost,
@@ -250,7 +241,7 @@ export default function App() {
         <section className="chips-container">
           {chipElements}
         </section>
-        <WordDisplay currentWord={currentWord} guessedLetters={guessedLetters} isGameOver={isGameOver} />
+        <WordDisplay ref={wordDisplayRef} currentWord={currentWord} guessedLetters={guessedLetters} isGameOver={isGameOver} />
         {!isGameOver && (
           <section className="hint-area">
             {hintUsed ? (
@@ -293,6 +284,13 @@ export default function App() {
                     guessedLetters.includes(letter) ? letter + "." : "blank.").join(" ")}</p>
             </>
           )}
+          {isGameOver && (
+            <p>
+              {isGameWon
+                ? `${t("youWin")} ${t("winMessage")}`
+                : `${t("youLose")} ${t("loseMessage")}`}
+            </p>
+          )}
           {isGameOver && !isGameWon && (
             <p>{t("theWordWas", { word: currentWord.toUpperCase().split("").join(" ") })}</p>
           )}
@@ -303,7 +301,7 @@ export default function App() {
           isGameOver={isGameOver}
           onGuess={addLetter}
         />
-        {isGameOver && <button className="new-game" onClick={startNewGame}>{t("newGame")}</button>}
+        {isGameOver && <button ref={newGameButtonRef} className="new-game" onClick={startNewGame}>{t("newGame")}</button>}
       </main>
     </>
   )

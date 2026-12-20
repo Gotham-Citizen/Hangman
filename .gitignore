@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+coverage
 *.local
 
 # Large demo video — too big for git (GitHub warns over 50MB, blocks over 100MB)

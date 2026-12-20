@@ -48,6 +48,11 @@ const esTranslation = {
   winProgress: "Te queda 1 victoria para desbloquear {{level}}",
   keyboard: "Teclado",
   difficultySelector: "Dificultad",
+  locked: "bloqueado",
+  eliminated: "eliminado",
+  unlockRule: "Gana 3 partidas seguidas para desbloquear la siguiente dificultad.",
+  keyCorrect: "{{letter}} — correcta",
+  keyWrong: "{{letter}} — incorrecta",
 };
 
 export default esTranslation;

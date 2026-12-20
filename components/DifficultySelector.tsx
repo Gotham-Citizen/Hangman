@@ -25,6 +25,8 @@ export default function DifficultySelector({ difficulty, unlockedDifficulties, o
           )}
           disabled={isLocked}
           aria-current={difficulty === level ? "true" : undefined}
+          aria-describedby={isLocked ? "difficulty-lock-note" : undefined}
+          title={isLocked ? t("unlockRule") : undefined}
           onClick={() => onChange(level)}
         >
           {t(level)}
@@ -35,6 +37,9 @@ export default function DifficultySelector({ difficulty, unlockedDifficulties, o
   return (
     <section className="difficulty-selector" aria-label={t("difficultySelector")}>
       {difficultyButtons}
+      <p id="difficulty-lock-note" className="sr-only">
+        {t("locked")}. {t("unlockRule")}
+      </p>
     </section>
   );
 }
