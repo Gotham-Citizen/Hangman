@@ -4,7 +4,7 @@
 
 一个使用 React + Vite 构建的猜单词（刽子手）小游戏。在 8 种编程语言芯片被全部淘汰之前猜出单词，保护编程世界免受汇编语言的侵害！
 
-[![Demo](./media/demo.gif)](./media/demo-video.mp4)
+![Demo](./media/demo.gif)
 
 ## 在线演示
 
@@ -37,6 +37,7 @@
 - [react-i18next](https://react.i18next.com) — 国际化
 - [clsx](https://github.com/lukeed/clsx) — 条件类名拼接
 - [react-confetti](https://github.com/alampros/react-confetti) — 庆祝动画
+- [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) — 单元测试与组件测试
 
 ## 快速开始
 
@@ -55,12 +56,27 @@ npm run typecheck
 
 # 运行 ESLint 检查
 npm run lint
+
+# 运行测试
+npm test
+
+# 监听模式运行测试
+npm run test:watch
+
+# 运行测试并生成覆盖率报告
+npm run test:coverage
 ```
 
 ## 项目结构
 
 ```
+.npmrc                       # npm 配置（legacy-peer-deps，兼容 ESLint 10）
+.github/
+└── workflows/
+    └── deploy.yml           # CI：lint、typecheck、test、build 并部署到 GitHub Pages
 components/
+├── __tests__/
+│   └── components.test.tsx  # 组件测试
 ├── Chip.tsx                 # 编程语言芯片组件
 ├── DifficultySelector.tsx   # 难度等级按钮
 ├── GameStatus.tsx           # 胜利/失败/告别状态提示
@@ -69,6 +85,17 @@ components/
 ├── WinProgressModal.tsx     # 连胜进度提示弹窗
 └── WordDisplay.tsx          # 隐藏单词的字母格子
 src/
+├── assets/
+│   └── fonts/               # 本地托管的 Hanken Grotesk 字体（.woff2）
+├── test/
+│   ├── App.test.tsx         # 应用集成测试
+│   ├── App-next-level.test.tsx  # 无下一难度时的升级流程测试
+│   ├── i18n.test.ts         # 国际化测试
+│   ├── index.test.tsx       # 应用入口测试
+│   ├── setup.ts             # Vitest 测试环境配置
+│   ├── storage.test.ts      # localStorage 测试
+│   ├── utils.test.ts        # 工具函数测试
+│   └── utils-edge.test.ts   # 工具函数边界测试
 ├── App.tsx                  # 主游戏组件（状态 + 逻辑）
 ├── constants.ts             # 共享常量（难度顺序、字母表、连胜阈值）
 ├── languages.ts             # 语言芯片数据
@@ -76,7 +103,8 @@ src/
 ├── utils.ts                 # 难度 → 单词长度映射与随机选词
 ├── storage.ts               # localStorage 读写辅助
 ├── index.tsx                # 应用入口
-├── index.css                # 全局样式 + 设计令牌
+├── index.css                # 全局样式 + 设计令牌（间距、字体、颜色、层级）
+├── vite-env.d.ts            # Vite 与环境类型声明
 └── utils/
     ├── i18n.ts              # i18next 配置
     └── locales/

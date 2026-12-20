@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 A word-guessing game built with React + Vite. Keep the programming world safe from Assembly by guessing words before all 8 of your language chips are eliminated!
 
-[![Demo](./media/demo.gif)](./media/demo.mp4)
+![Demo](./media/demo.gif)
 
 ## Live Demo
 
@@ -37,6 +37,7 @@ Click the image above or [here](https://gotham-citizen.github.io/Hangman/) to tr
 - [react-i18next](https://react.i18next.com) — internationalization
 - [clsx](https://github.com/lukeed/clsx) — conditional class names
 - [react-confetti](https://github.com/alampros/react-confetti) — celebration animations
+- [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) — unit and component tests
 
 ## Getting Started
 
@@ -55,12 +56,27 @@ npm run typecheck
 
 # Run ESLint
 npm run lint
+
+# Run the test suite
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run tests with coverage
+npm run test:coverage
 ```
 
 ## Project Structure
 
 ```
+.npmrc                       # npm config (legacy-peer-deps for ESLint 10)
+.github/
+└── workflows/
+    └── deploy.yml           # CI: lint, typecheck, test, build and deploy to GitHub Pages
 components/
+├── __tests__/
+│   └── components.test.tsx  # Component tests
 ├── Chip.tsx                 # Programming language chip component
 ├── DifficultySelector.tsx   # Difficulty level buttons
 ├── GameStatus.tsx           # Win/lose/farewell status messages
@@ -69,6 +85,17 @@ components/
 ├── WinProgressModal.tsx     # Win-progress hint dialog
 └── WordDisplay.tsx          # Hidden-word letter boxes
 src/
+├── assets/
+│   └── fonts/               # Self-hosted Hanken Grotesk (.woff2)
+├── test/
+│   ├── App.test.tsx         # App integration tests
+│   ├── App-next-level.test.tsx  # Level-up flow test with no next level
+│   ├── i18n.test.ts         # i18n tests
+│   ├── index.test.tsx       # App entry point tests
+│   ├── setup.ts             # Vitest setup
+│   ├── storage.test.ts      # localStorage tests
+│   ├── utils.test.ts        # Utility tests
+│   └── utils-edge.test.ts   # Utility edge-case tests
 ├── App.tsx                  # Main game component (state + logic)
 ├── constants.ts             # Shared constants (difficulty order, alphabet, win threshold)
 ├── languages.ts             # Language chip data
@@ -76,7 +103,8 @@ src/
 ├── utils.ts                 # Difficulty → word-length map & random word picker
 ├── storage.ts               # localStorage load/save helpers
 ├── index.tsx                # App entry point
-├── index.css                # Global styles + design tokens
+├── index.css                # Global styles + design tokens (spacing, type, color, z-index)
+├── vite-env.d.ts            # Vite and environment type declarations
 └── utils/
     ├── i18n.ts              # i18next configuration
     └── locales/
