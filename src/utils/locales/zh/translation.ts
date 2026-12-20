@@ -45,6 +45,11 @@ const zhTranslation = {
   winProgress: "你还需 1 场胜利解锁 {{level}}",
   keyboard: "键盘",
   difficultySelector: "难度",
+  locked: "已锁定",
+  eliminated: "已淘汰",
+  unlockRule: "连续赢 3 场即可解锁下一难度。",
+  keyCorrect: "{{letter}} — 正确",
+  keyWrong: "{{letter}} — 错误",
 };
 
 export default zhTranslation;

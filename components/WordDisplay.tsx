@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type Ref } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 
@@ -6,9 +6,10 @@ interface WordDisplayProps {
   currentWord: string;
   guessedLetters: string[];
   isGameOver: boolean;
+  ref?: Ref<HTMLElement>;
 }
 
-export default function WordDisplay({ currentWord, guessedLetters, isGameOver }: WordDisplayProps) {
+export default function WordDisplay({ currentWord, guessedLetters, isGameOver, ref }: WordDisplayProps) {
   const { t, i18n } = useTranslation()
 
   const letterElements = useMemo(() =>
@@ -27,7 +28,7 @@ export default function WordDisplay({ currentWord, guessedLetters, isGameOver }:
   const wordLang = i18n.resolvedLanguage === "en" ? undefined : "en"
 
   return (
-    <section className="word" aria-label={t("currentWord")} lang={wordLang}>
+    <section ref={ref} tabIndex={-1} className="word" aria-label={t("currentWord")} lang={wordLang}>
       {letterElements}
     </section>
   );

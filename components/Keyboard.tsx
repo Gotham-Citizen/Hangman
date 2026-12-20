@@ -16,20 +16,29 @@ export default function Keyboard({ guessedLetters, currentWord, isGameOver, onGu
   const keyboardButtons = useMemo(() =>
     ALPHABET.split("").map(letter => {
       const isGuessed = guessedLetters.includes(letter);
+      const isCorrect = isGuessed && currentWord.includes(letter);
+      const upper = letter.toUpperCase();
+      const accessibleName = isGuessed
+        ? t(isCorrect ? "keyCorrect" : "keyWrong", { letter: upper })
+        : undefined;
       return (
         <button
           key={letter}
           className={clsx(
-            isGuessed && currentWord.includes(letter) && 'right-letter',
-            isGuessed && !currentWord.includes(letter) && 'wrong-letter'
+            isCorrect && 'right-letter',
+            isGuessed && !isCorrect && 'wrong-letter'
           )}
-          onClick={() => onGuess(letter)}
-          disabled={isGameOver || isGuessed}
+          onClick={() => {
+            if (!isGuessed) onGuess(letter);
+          }}
+          aria-label={accessibleName}
+          aria-disabled={isGuessed ? "true" : undefined}
+          disabled={isGameOver}
         >
-          {letter.toUpperCase()}
+          {upper}
         </button>
       );
-    }), [guessedLetters, currentWord, isGameOver, onGuess]);
+    }), [guessedLetters, currentWord, isGameOver, onGuess, t]);
 
   return (
     <section className="keyboard" aria-label={t("keyboard")}>
